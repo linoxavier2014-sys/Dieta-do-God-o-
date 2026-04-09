@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dieta do Godão PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background: linear-gradient(135deg,#020617,#0f172a);
+  color:white;
+}
+.header {
+  text-align:center;
+  padding:20px;
+  font-size:22px;
+  font-weight:600;
+  background:linear-gradient(90deg,#22c55e,#3b82f6);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.container {
+  padding:15px;
+  max-width:500px;
+  margin:auto;
+}
+.card {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(20px);
+  padding:15px;
+  border-radius:20px;
+  margin-top:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.5);
+}
+input,select {
+  width:100%;
+  padding:12px;
+  margin-top:8px;
+  border-radius:12px;
+  border:none;
+}
+button {
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:none;
+  border-radius:15px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#22c55e,#4ade80);
+}
+.result {
+  margin-top:10px;
+  background:linear-gradient(90deg,#9333ea,#ec4899);
+  padding:15px;
+  border-radius:15px;
+  white-space: pre-line;
+}
+.loader {
+  text-align:center;
+  display:none;
+  margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">Dieta do Godão PRO 🤖</div>
+
+<div class="container">
+
+<div class="card">
+<h3>🍽 Gerar refeição inteligente</h3>
+
+<input id="alimentos" placeholder="Ex: arroz, frango, batata, legumes">
+
+<select id="objetivo">
+<option value="emagrecimento">Emagrecimento</option>
+<option value="ganho de massa">Ganho de massa</option>
+<option value="manutenção">Manutenção</option>
+</select>
+
+<button onclick="gerarIA()">Gerar Dieta</button>
+
+<div class="loader" id="load">⏳ Gerando...</div>
+</div>
+
+<div id="resposta" class="result"></div>
+
+</div>
+
+<script>
+async function gerarIA(){
+  const load = document.getElementById('load');
+  const box = document.getElementById('resposta');
+
+  load.style.display='block';
+  box.innerText = '';
+
+  const alimentos = document.getElementById('alimentos').value;
+  const objetivo = document.getElementById('objetivo').value;
+
+  try {
+    const res = await fetch('/api/gerar-dieta',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({alimentos, objetivo})
+    });
+
+    const data = await res.json();
+
+    box.innerText = data.choices
+      ? data.choices[0].message.content
+      : 'Erro ao gerar dieta';
+
+  } catch(e) {
+    box.innerText = 'Erro de conexão';
+  }
+
+  load.style.display='none';
+}
+</script>
+
+</body>
+</html>
